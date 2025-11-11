@@ -278,29 +278,34 @@
             return items;
         }
 
-        // Calculate hexagon positions using force-directed layout with spiral
+        // Calculate hexagon positions in concentric circles
         function calculatePositions(items) {
             const positions = new Map();
 
             items.forEach((item, i) => {
                 if (i === 0) {
-                    // Root at center
+                    // Item 1: center
                     positions.set(item, { x: 0, y: 0 });
+                } else if (i >= 1 && i <= 6) {
+                    // Items 2-7: first ring (6 positions)
+                    const ringIndex = i - 1;
+                    const itemsInRing = 6;
+                    const radius = horizDist * 1.2;
+                    const angle = (2 * Math.PI * ringIndex) / itemsInRing;
+
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+
+                    positions.set(item, { x, y });
                 } else {
-                    // Position children in a circle around parent
-                    const parent = item.parent;
-                    const parentPos = positions.get(parent);
-                    const siblings = items.filter(it => it.parent === parent);
-                    const siblingIndex = siblings.indexOf(item);
-                    const siblingCount = siblings.length;
+                    // Items 8+: second ring (12 positions)
+                    const ringIndex = i - 7;
+                    const itemsInRing = 12;
+                    const radius = horizDist * 2.4;
+                    const angle = (2 * Math.PI * ringIndex) / itemsInRing;
 
-                    const radius = horizDist * (1 + item.depth * 0.5);
-                    const baseAngle = item.angle || 0;
-                    const angleOffset = (siblingIndex - siblingCount / 2) * 0.3;
-                    const angle = baseAngle + angleOffset;
-
-                    const x = parentPos.x + Math.cos(angle) * radius;
-                    const y = parentPos.y + Math.sin(angle) * radius;
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
 
                     positions.set(item, { x, y });
                 }
